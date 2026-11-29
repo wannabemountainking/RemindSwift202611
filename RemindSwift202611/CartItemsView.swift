@@ -9,9 +9,10 @@ import SwiftUI
 
 struct CartItemsView: View {
 	
-	@State var cartVM: CartItemsViewModel = .init()
-	var isAdded: (() -> Void)?
-	var isSubtracted: (() -> Void)?
+	@State private var cartVM: CartItemsViewModel = .init()
+	@State private var currentItem: CartItem?
+	@State private var itemSelected: Bool = false
+	@State private var isOrdered: Bool = false
 	
 	var body: some View {
 		ZStack {
@@ -24,23 +25,51 @@ struct CartItemsView: View {
 						.font(.largeTitle)
 						.fontWeight(.heavy)
 				}
+				
+				Divider()
+				
+				HStack {
+					HStack(spacing: 10) {
+						Text("총 수량")
+						Text(String(describing: cartVM.totalQuantity.formatted()))
+						Text("개")
+						Text("/")
+						Text("합계")
+						Text(String(describing:cartVM.totalPrice.formatted()))
+						Text("원")
+					}
+				}
                 
 				Divider()
                 
 				VStack(alignment: .leading, spacing: 30) {
-                    ForEach($cartVM.cartItems) { item in
-						ItemView(
-							item: item,
-							isAdding: { item in
-								cartVM.quantityChangeInCart(operation: .add)
-							},
-							isSubtracting: { item in
-								cartVM.quantityChangeInCart(operation: .subtract)
+					ForEach(cartVM.cartItems) { item in
+						HStack {
+							if currentItem?.id == item.id && itemSelected {
+								Text("►")
+							} else {
+								Text("  ")
 							}
-						)
-                        .onTapGesture {
-                            
-                        }
+							
+							ItemView(
+								item: item,
+								isAdding: { itemID in
+									cartVM.quantityChangeInCart(operation: .add, itemID: itemID)
+								},
+								isSubtracting: { itemID in
+									cartVM.quantityChangeInCart(operation: .subtract, itemID: itemID)
+								}
+							)
+							.background(currentItem?.id == item.id && itemSelected ? Color.green.opacity(0.32) : Color.clear)
+							.onTapGesture {
+								currentItem = item
+								itemSelected.toggle()
+								if !itemSelected {
+									currentItem = nil
+								}
+								let _ = print(itemSelected)
+							}
+						}
 
 					}
 				}
@@ -50,23 +79,27 @@ struct CartItemsView: View {
 				HStack {
 					HStack(spacing: 20) {
 						Text("선택 : ")
-						Text("\(cartVM.currentItem?.name ?? "없음")")
+						Text("\(currentItem?.name ?? "선택 없음")")
 					}
                     
 					Spacer()
                     
 					Button("선택 해제") {
-						cartVM.currentItem = nil
+						currentItem = nil
+						itemSelected = false
 					}
+					.disabled(currentItem == nil || !itemSelected)
 					
 				}
 				VStack(alignment: .center, spacing: 30) {
 				
 					Button("주문하기") {
-						cartVM.isOrdered = true
+						isOrdered = cartVM.totalQuantity > 0
+						cartVM.itemQuantityHasChanged = false
 					}
+					.disabled(cartVM.totalQuantity == Decimal(0))
 					
-					if cartVM.isOrdered {
+					if !cartVM.itemQuantityHasChanged && isOrdered {
 						Text("주문이 완료되었습니다")
 					}
 				}
@@ -78,8 +111,8 @@ struct CartItemsView: View {
 
 struct ItemView: View {
 	var item: CartItem
-	let isAdding: (CartItem) -> Void
-	let isSubtracting: (CartItem) -> Void
+	var isAdding: (UUID) -> Void
+	var isSubtracting: (UUID) -> Void
 	
 	var body: some View {
 		HStack {
@@ -88,11 +121,11 @@ struct ItemView: View {
 			Spacer()
 			HStack(spacing: 20) {
 				Button("➖") {
-					isSubtracting(item)
+					isSubtracting(item.id)
 				}
 				Text(String(describing: item.quantity))
 				Button("➕") {
-					isAdding(item)
+					isAdding(item.id)
 				}
 			}
 		}
