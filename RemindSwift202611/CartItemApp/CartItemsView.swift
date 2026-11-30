@@ -78,7 +78,6 @@ struct CartItemsView: View {
                 
 				HStack {
 					HStack(spacing: 20) {
-						Text("선택 : ")
 						Text("\(currentItem?.name ?? "선택 없음")")
 					}
                     
@@ -111,6 +110,11 @@ struct CartItemsView: View {
 
 struct ItemView: View {
 	var item: CartItem
+	
+	/*
+	 서브뷰에서 데이터를 메인뷰에 반영하기 위해 클로저를 만들어야 함 이 통로로 데이터가 자유롭
+	 
+	 */
 	var isAdding: (UUID) -> Void
 	var isSubtracting: (UUID) -> Void
 	
@@ -131,6 +135,7 @@ struct ItemView: View {
 		}
         .font(.title3)
         .fontWeight(.semibold)
+		.contentShape(Rectangle()) // view는 그려진 모양 만큼만 클릭이 가능하므로. contentShape사용 -> 그려진 모양과 상관 없이 이 View의 사각형 영역 전체를 탭 영역으로 처리하라는 modifier
 	}
 }
 
