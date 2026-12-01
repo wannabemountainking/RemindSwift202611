@@ -18,7 +18,7 @@ final class CartItemsViewModel {
 		CartItem(name: "빵", quantity: Decimal(0), unitPrice: Decimal(3000))
 	]
 	
-	var itemQuantityHasChanged: Bool = false
+	var isOrdered: Bool = false
 	
 	var totalQuantity: Decimal {
 		return cartItems.reduce(Decimal(0)) { $0 + $1.quantity }
@@ -34,13 +34,19 @@ final class CartItemsViewModel {
 		case .add:
 			if cartItems[currentItemIndex].quantity < 9 {
 				cartItems[currentItemIndex].quantity += 1
+				isOrdered = false
 			}
 		case .subtract:
 			if cartItems[currentItemIndex].quantity > 0 {
 				cartItems[currentItemIndex].quantity -= 1
+				isOrdered = false
 			}
 		}
-		itemQuantityHasChanged = true
+		
+	}
+	
+	func order() {
+		isOrdered = totalQuantity > 0
 	}
     
 }

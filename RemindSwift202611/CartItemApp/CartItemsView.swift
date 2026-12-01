@@ -11,8 +11,6 @@ struct CartItemsView: View {
 	
 	@State private var cartVM: CartItemsViewModel = .init()
 	@State private var currentItem: CartItem?
-	@State private var itemSelected: Bool = false
-	@State private var isOrdered: Bool = false
 	
 	var body: some View {
 		ZStack {
@@ -45,7 +43,7 @@ struct CartItemsView: View {
 				VStack(alignment: .leading, spacing: 30) {
 					ForEach(cartVM.cartItems) { item in
 						HStack {
-							if currentItem?.id == item.id && itemSelected {
+							if currentItem?.id == item.id {
 								Text("►")
 							} else {
 								Text("  ")
@@ -60,14 +58,10 @@ struct CartItemsView: View {
 									cartVM.quantityChangeInCart(operation: .subtract, itemID: itemID)
 								}
 							)
-							.background(currentItem?.id == item.id && itemSelected ? Color.green.opacity(0.32) : Color.clear)
-							.onTapGesture {
-								currentItem = item
-								itemSelected.toggle()
-								if !itemSelected {
-									currentItem = nil
-								}
-								let _ = print(itemSelected)
+							.background(currentItem?.id == item.id ? Color.green.opacity(0.32) : Color.clear)
+							// 같은 상태를 두개의 변수에 담아서 처리하지 말고 하나의 상태로 처리하자
+							.onTapGesture { // 같은 아이템을 다시 탭하면 선택 해재 다른 아이템을 탭하면 그 아이템이 currentItem으로 담게되는 코드
+								currentItem = (currentItem?.id == item.id) ? nil : item
 							}
 						}
 
@@ -78,27 +72,27 @@ struct CartItemsView: View {
                 
 				HStack {
 					HStack(spacing: 20) {
-						Text("\(currentItem?.name ?? "선택 없음")")
+						Text("선택 :   ")
+						Text("\(currentItem?.name ?? "없음")")
 					}
                     
 					Spacer()
                     
 					Button("선택 해제") {
 						currentItem = nil
-						itemSelected = false
 					}
-					.disabled(currentItem == nil || !itemSelected)
+					.disabled(currentItem == nil)
 					
 				}
 				VStack(alignment: .center, spacing: 30) {
-				
+					
+					// 같은 상태를 두개의 변수에 담아서 처리하지 말고 하나의 상태로 처리하자
 					Button("주문하기") {
-						isOrdered = cartVM.totalQuantity > 0
-						cartVM.itemQuantityHasChanged = false
+						cartVM.order()
 					}
 					.disabled(cartVM.totalQuantity == Decimal(0))
 					
-					if !cartVM.itemQuantityHasChanged && isOrdered {
+					if cartVM.isOrdered {
 						Text("주문이 완료되었습니다")
 					}
 				}
@@ -140,5 +134,6 @@ struct ItemView: View {
 }
 
 #Preview {
-	ContentView()
+	CartItemsView()
 }
+
