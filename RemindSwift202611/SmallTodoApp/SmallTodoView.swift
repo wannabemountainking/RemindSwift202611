@@ -15,6 +15,11 @@ struct SmallTodo: Identifiable {
 
 struct SmallTodoView: View {
 	
+	/*
+	 상태로 저장한 값 : todos 목록 -> 원본이라서 저장
+	 상태로 저장하지 않고 계산 프로퍼티로 처리: todos를 활용해 연산 가능해서 저장 하지 않음
+	 */
+	
 	@State private var todos: [SmallTodo] = [
 		SmallTodo(content: "물 마시기", isDone: true),
 		SmallTodo(content: "산책하기"),
@@ -26,7 +31,7 @@ struct SmallTodoView: View {
 			Color.green.opacity(0.3).ignoresSafeArea()
 			
 			VStack(alignment: .leading, spacing: 20) {
-				Text("남은 할 일: \(todosLeft)개")
+				Text("남은 할 일: \(numberOfTodosLeft)개")
 					.font(.largeTitle)
 				Divider()
 				ForEach(todos) { todo in
@@ -43,8 +48,8 @@ struct SmallTodoView: View {
 				}
 				
 				Divider()
-				
-				Text(hasAllTodosDone ? "🎉   오늘 끝!" : "")
+				// "" 빈칸은 자리를 차지해서 UI가 흔들리지 않게 하기 위함.
+				Text(allDone ? "🎉   오늘 끝!" : "")
 
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
@@ -52,12 +57,12 @@ struct SmallTodoView: View {
 		}
     }
 	
-	private var hasAllTodosDone: Bool {
-		!todos.contains(where: { $0.isDone == false })
+	private var allDone: Bool {
+		numberOfTodosLeft == 0
 	}
 	
-	private var todosLeft: Int {
-		todos.filter { !$0.isDone }.count
+	private var numberOfTodosLeft: Int {
+		todos.filter { $0.isDone == false }.count
 	}
 	
 	private func switchStateOfTodo(todo: SmallTodo) {
