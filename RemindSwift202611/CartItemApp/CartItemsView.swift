@@ -10,6 +10,11 @@ import SwiftUI
 struct CartItemsView: View {
 	
 	@State private var cartVM: CartItemsViewModel = .init()
+	/*
+	 isSelected(목록항목을 눌렀다는 flag) 와 currentItem(클릭한 목록 항목)을 currentItem으로 통일해서 제어한 이유
+		- 이미 가진 값으로 계산할 수 있다면 저장하지 않는다는 원칙 (isSelected는 currentItem != nil의 조건과 동일)
+		- currentItem: CartItem? 은 nil이 클릭이 아무것도 안된 상태를 표현할 수 있음. .onTapGesture에서 로직 사용
+	 */
 	@State private var currentItem: CartItem?
 	
 	var body: some View {
@@ -43,12 +48,19 @@ struct CartItemsView: View {
 				VStack(alignment: .leading, spacing: 30) {
 					ForEach(cartVM.cartItems) { item in
 						HStack {
+							// "▶︎" 표시가 뜨면 ItemView 각각의 줄이 헝클어져서 이를 맞춰세우기 위해 모든 줄의 앞을 같은 간격으로 띄어씀
 							if currentItem?.id == item.id {
 								Text("►")
 							} else {
 								Text("  ")
 							}
 							
+							/*
+							 클로저로 데이터 전달시 (서브 -> 메인) 메인뷰의 역할
+							 - 클로저를 담을 프로퍼티 선언은 필요 없음
+							 - 작동 로직 내용을 작성
+							 - 서브뷰가 자료를 보내면 그때 바로 실행.(데이터 전달이 포함됨)
+							 */
 							ItemView(
 								item: item,
 								isAdding: { itemID in
@@ -106,8 +118,16 @@ struct ItemView: View {
 	var item: CartItem
 	
 	/*
-	 서브뷰에서 데이터를 메인뷰에 반영하기 위해 클로저를 만들어야 함 이 통로로 데이터가 자유롭
-	 
+	 #서브뷰에서 메인뷰로 데이터 전달(클로저)
+	 서브뷰에서 데이터를 메인뷰에 반영하기 위해 클로저를 만들어야 함 (데이터를 서브뷰 -> 메인뷰로 전달)
+	 1. 선언: 서브뷰
+	 2. 내용을 쓰는 주체(실행 코드를 넣는 뷰): 메인뷰
+	 3. 호출 주체: 서브뷰에서 클로저 호출
+	 4. 작업 흐름:
+		메인뷰에서 서브뷰를 호출
+		-> 메인뷰에서 서브뷰 속성에 클로저 로직을 미리 정해 줌 (여기까지는 클로저 실행 안됨)
+		서브뷰에서 특정 데이터를 메인뷰에 올려줄 때 또는 로직을 수행해야 할때
+		-> 데이터를 클로져의 인자에 탑재 -> 메인뷰에 이미 설정된 클로저 로직 수행 -> 메인뷰에서 로직 수행. 이때 데이터를 가져옴
 	 */
 	var isAdding: (UUID) -> Void
 	var isSubtracting: (UUID) -> Void
