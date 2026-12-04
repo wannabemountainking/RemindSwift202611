@@ -9,6 +9,12 @@ import SwiftUI
 
 struct VolumePanelView: View {
 	
+	/*
+	 VolumePanelView는 메인 뷰이다.
+	 viewModel을 @State 상태로 사용해서 뷰모델의 속성과 메서드를 사용해서 전체 뷰를 컨트롤한다.
+	 
+	 */
+	
 	@State private var vm: VolumeViewModel = .init()
 	@State private var isDetailOn: Bool = false
 	
@@ -16,21 +22,28 @@ struct VolumePanelView: View {
 		ZStack {
 			Color.green.opacity(0.3).ignoresSafeArea()
 			
-			VStack(alignment: .leading, spacing: 30) {
-				VolumeStatusView(volume: vm.currentVolume)
+			VStack(alignment: .leading, spacing: 20) {
+				VolumeStatusView(vm: vm)
 				
-				VolumeControlView(
-					currentVol: $vm.currentVolume,
-					isMuted: $vm.isMuted
-				)
+				VolumeControlView(vm: vm)
 				
 				Button("자세히 보기") {
 					isDetailOn.toggle()
 				}
 				
+				if isDetailOn {
+					Text("마지막 조정: \(vm.lastControl.text)")
+				} else {
+					Text("")
+				}
 				
+				Button("기본값") {
+					vm.resetToDefault()
+				}
+				
+				Spacer()
 			}
-			.padding(.horizontal, 20)
+			.padding(40)
 		}
     }
 }
