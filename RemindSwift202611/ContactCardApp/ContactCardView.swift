@@ -24,8 +24,12 @@ struct ContactCardView: View {
 	]
 	
 	@State private var selectedContact: Contact? = nil
-	// Bool로 전화 중 여부만 저장, 누구에게 걸었는지 모르므로 선택이 자주 바뀌면 직접 false로 꺼야 함.
-	@State private var isCalling: Bool = false
+//	[이전 방식] Bool로 전화 중 여부만 저장, 누구에게 걸었는지 모르므로 선택이 자주 바뀌면 직접 false로 꺼야 함.
+//	@State private var isCalling: Bool = false
+	
+	// 전화 중 여부를 Bool이 아니라 전화 대상의 id로 바꾸면 1) selectedContact.id와 같으면 그 대상을 바로 보여주고, 2) selectedContact.id와 다르거나(다른 사람으로 바뀐 경우), 전화를 안걸고 있으면 '전화 중' 메시지가 뜨지 않게 조율.
+	// 정리: 선택은 다른 연락처를 보는 것일 뿐 통화는 유지된다고 봄. 그래서 다시 돌아오면 문구가 다시 보임
+	@State private var callingContactID: UUID? = nil
 	
     var body: some View {
 		ZStack {
@@ -38,7 +42,7 @@ struct ContactCardView: View {
 							// nickname이 nil일 때 정해진 방식이 있고 1번 사용하는 겂이어서 ?? 로 언래핑
 							Text(contact.nickname ?? contact.name)
 							// phone이 nil일 때 "번호 없음"으로 처리 가능하며 1번 사용하는 값이어서 ?? 로 언래핑
-							Text(contact.phone ?? "번호없음")
+							Text(contact.phone ?? "번호 없음")
 							// 전화번호가 nil일 때 색이 회색이 되도록 설정
 								.foregroundStyle(contact.phone == nil ? Color.gray : .primary)
 							Spacer()
@@ -51,7 +55,9 @@ struct ContactCardView: View {
 						.onTapGesture {
 							// 같은 contact를 두번 누르면 선택 해제를 위해 selectedContact와 contact의 id 비교
 							selectedContact = (selectedContact?.id == contact.id) ? nil : contact
-							isCalling = false
+							
+							// [이전 방식] isCalling = false -> 이건 변경 시마다 계속 수동으로 고쳐줘야 함
+//							[현재 방식] 선택이 바뀌면 contact의 id가 달라지기 때문에 여기서 굳이 nil로 초기화할 필요 없음 즉, callingContactID = nil 필요 없음
 						}
 						.padding(.vertical, 3)
 			
@@ -76,14 +82,14 @@ struct ContactCardView: View {
 						HStack {
 							Spacer()
 							Button("전화 걸기") {
-								 isCalling = true
+								callingContactID = contactSelected.id
 							}
 							// 선택한 Contact의 전화번호가 nil이면 전화를 걸 수 없게 설정
 							.disabled(contactSelected.phone == nil)
 							Spacer()
 						}
 						
-						Text(isCalling ? "\(contactSelected.name)에게 전화 거는 중" : "")
+						Text(callingContactID == contactSelected.id ? "\(contactSelected.name)에게 전화 거는 중" : "")
 						
 					} else {
 						Text("연락처를 선택하세요")
